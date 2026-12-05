@@ -20,7 +20,8 @@ export async function saveBatch(_prev: ActionResult, fd: FormData): Promise<Acti
     const v = fd.get(k);
     return typeof v === 'string' ? v : '';
   };
-  const values = { name: text('name'), subjects: text('subjects'), capacity: text('capacity'), schedule: text('schedule') };
+  const teacherIds = fd.getAll('teacherIds').filter((v): v is string => typeof v === 'string');
+  const values = { name: text('name'), subjects: text('subjects'), capacity: text('capacity'), schedule: text('schedule'), teacherIds: teacherIds.join(',') };
 
   const slug = await currentTenantSlug();
   if (!slug) throw new Error('Batch actions are only available on an institute subdomain');
@@ -29,7 +30,7 @@ export async function saveBatch(_prev: ActionResult, fd: FormData): Promise<Acti
 
   const rawId = text('batchId');
   const id = rawId ? idParam.safeParse(rawId) : null;
-  const parsed = batchInputSchema.safeParse({ ...values, teacherIds: fd.getAll('teacherIds') });
+  const parsed = batchInputSchema.safeParse({ ...values, teacherIds });
   if ((id && !id.success) || !parsed.success) return { ok: false, error: recordsErrorKey('invalid_input'), values };
   const batchId = id?.data ?? null;
   const input = parsed.data;

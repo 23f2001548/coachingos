@@ -18,6 +18,10 @@ export default async function StaffLayout({ children, params }: LayoutProps<'/t/
   const t = await getTranslations();
 
   const items: NavItem[] = [{ href: '/dashboard', label: t('nav.dashboard'), icon: 'dashboard' }];
+  if (can(session.role, 'students.view')) {
+    items.push({ href: '/students', label: t('nav.students'), icon: 'students' });
+    items.push({ href: '/batches', label: t('nav.batches'), icon: 'batches' });
+  }
   if (can(session.role, 'staff.manage')) items.push({ href: '/settings/staff', label: t('nav.staff'), icon: 'staff' });
 
   const account = <AccountBlock session={session} roleLabel={t(`roles.${session.role}`)} signOutLabel={t('common.signOut')} />;

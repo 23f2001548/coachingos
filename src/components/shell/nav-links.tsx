@@ -1,13 +1,13 @@
 'use client';
 
-import { LayoutDashboard, Users } from 'lucide-react';
+import { CalendarRange, GraduationCap, LayoutDashboard, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export type NavItem = { href: string; label: string; icon: 'dashboard' | 'staff' };
+export type NavItem = { href: string; label: string; icon: 'dashboard' | 'students' | 'batches' | 'staff' };
 
 // Icons are mapped here because components can't be passed from server to client components.
-const ICONS = { dashboard: LayoutDashboard, staff: Users } as const;
+const ICONS = { dashboard: LayoutDashboard, students: GraduationCap, batches: CalendarRange, staff: Users } as const;
 
 export function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();

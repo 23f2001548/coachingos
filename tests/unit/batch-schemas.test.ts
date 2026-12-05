@@ -18,4 +18,8 @@ describe('batchInputSchema', () => {
   it('rejects a capacity above 500', () => {
     expect(batchInputSchema.safeParse({ name: 'Chemistry', subjects: '', schedule: [], capacity: '501', teacherIds: [] }).success).toBe(false);
   });
+
+  it('accepts any profile id for teachers (the RPC checks they are teachers of this institute)', () => {
+    expect(batchInputSchema.safeParse({ name: 'Chemistry', subjects: '', schedule: '[]', capacity: '', teacherIds: ['demo-alpha-teacher'] }).success).toBe(true);
+  });
 });

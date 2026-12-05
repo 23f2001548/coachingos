@@ -27,6 +27,14 @@ const BUTTON_LOOK: Record<ButtonVariant, string> = {
   quiet: 'text-fg-2 hover:bg-raised hover:text-fg',
 };
 
+/** Button look for a <Link> (navigation styled as an action). */
+export function buttonClass(variant: ButtonVariant = 'primary', className = '') {
+  return (
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium ' +
+    `transition-[background-color,color] duration-150 ease-out md:min-h-9 ${BUTTON_LOOK[variant]} ${className}`
+  );
+}
+
 export function Button({ variant = 'primary', className = '', ...props }: ComponentProps<'button'> & { variant?: ButtonVariant }) {
   return (
     <button

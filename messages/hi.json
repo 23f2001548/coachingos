@@ -67,12 +67,16 @@
     "title": "आज",
     "activeStaff": "सक्रिय स्टाफ़",
     "teachers": "शिक्षक",
-    "inactiveStaff": "निष्क्रिय खाते"
+    "inactiveStaff": "निष्क्रिय खाते",
+    "activeStudents": "सक्रिय छात्र",
+    "batches": "बैच"
   },
   "nav": {
     "dashboard": "डैशबोर्ड",
     "staff": "स्टाफ़",
-    "menu": "मेनू"
+    "menu": "मेनू",
+    "students": "छात्र",
+    "batches": "बैच"
   },
   "staff": {
     "title": "स्टाफ़",
@@ -129,6 +133,167 @@
       "capacityBelowEnrolled": "इस क्षमता से ज़्यादा छात्र नामांकित हैं।",
       "lastGuardian": "हर छात्र के कम से कम एक अभिभावक होने चाहिए।",
       "generic": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।"
+    },
+    "notFound": {
+      "title": "यहाँ कुछ नहीं है",
+      "body": "यह पेज मौजूद नहीं है, या आपके साथ साझा नहीं किया गया है।",
+      "back": "डैशबोर्ड पर वापस जाएँ"
+    }
+  },
+  "batches": {
+    "title": "बैच",
+    "count": "{count, plural, =1 {# बैच} other {# बैच}}",
+    "new": "नया बैच",
+    "empty": "अभी कोई बैच नहीं",
+    "full": "भरा हुआ",
+    "columns": {
+      "batch": "बैच",
+      "schedule": "समय-सारणी",
+      "teachers": "शिक्षक",
+      "seats": "सीटें"
+    },
+    "noTeacher": "कोई शिक्षक नहीं",
+    "noSchedule": "अभी समय-सारणी नहीं",
+    "roster": "छात्र",
+    "rosterEmpty": "इस बैच में अभी कोई छात्र नहीं",
+    "since": "से",
+    "edit": "बैच बदलें",
+    "saved": "सहेजा गया",
+    "form": {
+      "name": "बैच का नाम",
+      "subjects": "विषय",
+      "subjectsHint": "अल्पविराम से अलग करें",
+      "capacity": "क्षमता",
+      "capacityHint": "कोई सीमा न हो तो खाली छोड़ें",
+      "teachers": "शिक्षक",
+      "noTeachers": "अभी कोई सक्रिय शिक्षक नहीं",
+      "schedule": "समय-सारणी",
+      "addTime": "समय जोड़ें",
+      "removeTime": "यह समय हटाएँ",
+      "day": "दिन",
+      "start": "शुरू",
+      "end": "समाप्त",
+      "create": "बैच बनाएँ",
+      "save": "बदलाव सहेजें"
+    },
+    "days": {
+      "1": "सोम",
+      "2": "मंगल",
+      "3": "बुध",
+      "4": "गुरु",
+      "5": "शुक्र",
+      "6": "शनि",
+      "7": "रवि"
+    }
+  },
+  "students": {
+    "title": "छात्र",
+    "count": "{count, plural, =1 {# छात्र} other {# छात्र}}",
+    "add": "छात्र जोड़ें",
+    "search": "नाम या रोल नंबर से खोजें",
+    "allBatches": "सभी बैच",
+    "apply": "लागू करें",
+    "clear": "फ़िल्टर हटाएँ",
+    "status": {
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय",
+      "alumni": "पूर्व छात्र",
+      "all": "सभी"
+    },
+    "columns": {
+      "roll": "रोल",
+      "name": "नाम",
+      "batches": "बैच",
+      "guardianPhone": "अभिभावक का फ़ोन",
+      "status": "स्थिति"
+    },
+    "empty": "अभी कोई छात्र नहीं",
+    "noMatch": "इन फ़िल्टर से कोई छात्र नहीं मिला",
+    "pagination": {
+      "previous": "पिछला",
+      "next": "अगला",
+      "range": "{total} में से {from}–{to}"
+    },
+    "form": {
+      "student": "छात्र",
+      "fullName": "पूरा नाम",
+      "dateOfBirth": "जन्म तिथि",
+      "gender": "लिंग",
+      "genders": {
+        "female": "महिला",
+        "male": "पुरुष",
+        "other": "अन्य",
+        "unspecified": "नहीं बताया"
+      },
+      "phone": "फ़ोन (वैकल्पिक)",
+      "address": "पता (वैकल्पिक)",
+      "admissionDate": "प्रवेश तिथि",
+      "guardian": "अभिभावक",
+      "secondGuardian": "दूसरे अभिभावक (वैकल्पिक)",
+      "guardianName": "अभिभावक का नाम",
+      "guardianPhone": "अभिभावक का फ़ोन",
+      "relation": "संबंध",
+      "relations": {
+        "mother": "माँ",
+        "father": "पिता",
+        "guardian": "अभिभावक",
+        "other": "अन्य"
+      },
+      "email": "ईमेल (वैकल्पिक)",
+      "firstBatch": "पहला बैच (वैकल्पिक)",
+      "noBatch": "अभी कोई बैच नहीं",
+      "create": "छात्र जोड़ें",
+      "save": "बदलाव सहेजें",
+      "cancel": "रद्द करें",
+      "editTitle": "छात्र की जानकारी बदलें"
+    },
+    "profile": {
+      "admitted": "प्रवेश {date}",
+      "edit": "बदलें",
+      "details": "विवरण",
+      "missing": "—",
+      "guardians": "अभिभावक",
+      "primary": "मुख्य",
+      "addGuardian": "अभिभावक जोड़ें",
+      "makePrimary": "इन्हें मुख्य अभिभावक बनाएँ",
+      "remove": "हटाएँ",
+      "batches": "बैच",
+      "noBatches": "किसी बैच में नहीं",
+      "since": "{date} से",
+      "history": "इतिहास",
+      "enroll": "बैच में नामांकन",
+      "enrollSubmit": "नामांकन करें",
+      "transfer": "ट्रांसफ़र",
+      "transferTo": "किस बैच में",
+      "transferSubmit": "ट्रांसफ़र करें",
+      "end": "समाप्त",
+      "endSubmit": "नामांकन समाप्त करें",
+      "date": "तिथि",
+      "endReason": "कारण",
+      "endReasons": {
+        "left": "छोड़ दिया",
+        "completed": "पूरा हुआ",
+        "transfer": "ट्रांसफ़र"
+      },
+      "changeStatus": "स्थिति बदलें",
+      "newStatus": "नई स्थिति",
+      "reason": "कारण",
+      "statusSubmit": "स्थिति अपडेट करें",
+      "noOtherBatches": "ट्रांसफ़र के लिए कोई और बैच नहीं",
+      "noBatchesToJoin": "कोई बैच उपलब्ध नहीं"
+    },
+    "tabs": {
+      "overview": "सारांश",
+      "attendance": "उपस्थिति",
+      "fees": "फ़ीस",
+      "exams": "परीक्षा",
+      "documents": "दस्तावेज़"
+    },
+    "later": {
+      "attendance": "बैच में उपस्थिति दर्ज होने लगेगी तो यहाँ दिखेगी",
+      "fees": "फ़ीस योजना बनने के बाद फ़ीस यहाँ दिखेगी",
+      "exams": "परीक्षा परिणाम प्रकाशित होने पर यहाँ दिखेंगे",
+      "documents": "अगले अपडेट में दस्तावेज़ अपलोड किए जा सकेंगे"
     }
   }
 }

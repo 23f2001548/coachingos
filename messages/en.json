@@ -67,12 +67,16 @@
     "title": "Today",
     "activeStaff": "Active staff",
     "teachers": "Teachers",
-    "inactiveStaff": "Inactive accounts"
+    "inactiveStaff": "Inactive accounts",
+    "activeStudents": "Active students",
+    "batches": "Batches"
   },
   "nav": {
     "dashboard": "Dashboard",
     "staff": "Staff",
-    "menu": "Menu"
+    "menu": "Menu",
+    "students": "Students",
+    "batches": "Batches"
   },
   "staff": {
     "title": "Staff",
@@ -129,6 +133,167 @@
       "capacityBelowEnrolled": "More students are enrolled than this capacity allows.",
       "lastGuardian": "A student needs at least one guardian.",
       "generic": "Something went wrong. Please try again."
+    },
+    "notFound": {
+      "title": "Nothing here",
+      "body": "This page doesn't exist, or it isn't shared with you.",
+      "back": "Back to dashboard"
+    }
+  },
+  "batches": {
+    "title": "Batches",
+    "count": "{count, plural, =1 {# batch} other {# batches}}",
+    "new": "New batch",
+    "empty": "No batches yet",
+    "full": "Full",
+    "columns": {
+      "batch": "Batch",
+      "schedule": "Schedule",
+      "teachers": "Teachers",
+      "seats": "Seats"
+    },
+    "noTeacher": "No teacher assigned",
+    "noSchedule": "No schedule yet",
+    "roster": "Students",
+    "rosterEmpty": "No students in this batch yet",
+    "since": "Since",
+    "edit": "Edit batch",
+    "saved": "Saved",
+    "form": {
+      "name": "Batch name",
+      "subjects": "Subjects",
+      "subjectsHint": "Separate with commas",
+      "capacity": "Capacity",
+      "capacityHint": "Leave empty for no limit",
+      "teachers": "Teachers",
+      "noTeachers": "No active teachers yet",
+      "schedule": "Schedule",
+      "addTime": "Add time",
+      "removeTime": "Remove this time",
+      "day": "Day",
+      "start": "Starts",
+      "end": "Ends",
+      "create": "Create batch",
+      "save": "Save changes"
+    },
+    "days": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    }
+  },
+  "students": {
+    "title": "Students",
+    "count": "{count, plural, =1 {# student} other {# students}}",
+    "add": "Add student",
+    "search": "Search by name or roll number",
+    "allBatches": "All batches",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "alumni": "Alumni",
+      "all": "All"
+    },
+    "columns": {
+      "roll": "Roll",
+      "name": "Name",
+      "batches": "Batches",
+      "guardianPhone": "Guardian phone",
+      "status": "Status"
+    },
+    "empty": "No students yet",
+    "noMatch": "No students match these filters",
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "range": "{from}–{to} of {total}"
+    },
+    "form": {
+      "student": "Student",
+      "fullName": "Full name",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "genders": {
+        "female": "Female",
+        "male": "Male",
+        "other": "Other",
+        "unspecified": "Not specified"
+      },
+      "phone": "Phone (optional)",
+      "address": "Address (optional)",
+      "admissionDate": "Admission date",
+      "guardian": "Guardian",
+      "secondGuardian": "Second guardian (optional)",
+      "guardianName": "Guardian name",
+      "guardianPhone": "Guardian phone",
+      "relation": "Relation",
+      "relations": {
+        "mother": "Mother",
+        "father": "Father",
+        "guardian": "Guardian",
+        "other": "Other"
+      },
+      "email": "Email (optional)",
+      "firstBatch": "First batch (optional)",
+      "noBatch": "No batch yet",
+      "create": "Add student",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "editTitle": "Edit student"
+    },
+    "profile": {
+      "admitted": "Admitted {date}",
+      "edit": "Edit",
+      "details": "Details",
+      "missing": "—",
+      "guardians": "Guardians",
+      "primary": "Primary",
+      "addGuardian": "Add guardian",
+      "makePrimary": "Make this the primary guardian",
+      "remove": "Remove",
+      "batches": "Batches",
+      "noBatches": "Not in any batch",
+      "since": "Since {date}",
+      "history": "History",
+      "enroll": "Enroll in batch",
+      "enrollSubmit": "Enroll",
+      "transfer": "Transfer",
+      "transferTo": "Move to",
+      "transferSubmit": "Transfer",
+      "end": "End",
+      "endSubmit": "End enrollment",
+      "date": "Date",
+      "endReason": "Reason",
+      "endReasons": {
+        "left": "Left",
+        "completed": "Completed",
+        "transfer": "Transfer"
+      },
+      "changeStatus": "Change status",
+      "newStatus": "New status",
+      "reason": "Reason",
+      "statusSubmit": "Update status",
+      "noOtherBatches": "No other batches to move to",
+      "noBatchesToJoin": "No batches available"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "attendance": "Attendance",
+      "fees": "Fees",
+      "exams": "Exams",
+      "documents": "Documents"
+    },
+    "later": {
+      "attendance": "Attendance appears here once batches start marking it",
+      "fees": "Fees appear here once fee plans are set up",
+      "exams": "Exam results appear here once exams are published",
+      "documents": "Documents can be uploaded in the next update"
     }
   }
 }
