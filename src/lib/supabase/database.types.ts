@@ -1,5 +1,5 @@
 /**
- * HAND-WRITTEN to mirror supabase/migrations/2026120500{0100..0500}.
+ * HAND-WRITTEN to mirror supabase/migrations/2026120500{0100..0600}.
  * Replace with generated types (`npm run db:types`) as soon as a Supabase database is available;
  * the generated file has the same shape, so imports keep working.
  */
@@ -152,9 +152,19 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      auth_rate_limits: {
+        Row: { key: string; window_start: string; hits: number };
+        Insert: { key: string; window_start?: string; hits?: number };
+        Update: { key?: string; window_start?: string; hits?: number };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
+      consume_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number };
+        Returns: boolean;
+      };
       get_public_tenant: {
         Args: { p_slug: string };
         Returns: {

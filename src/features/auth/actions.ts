@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import type { ActionResult } from '@/lib/action-result';
 import { mapAuthError } from '@/lib/auth/errors';
 import { normalizeIdentifier, type Identifier } from '@/lib/auth/identifier';
+import { allowAuthAttempt } from '@/lib/auth/rate-limit';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { currentTenantSlug } from '@/lib/tenant/request';
 import { confirmTenant, LOCAL_SIGN_OUT } from './confirm-tenant';
@@ -24,6 +25,9 @@ export async function signInWithPassword(_prev: ActionResult, formData: FormData
   const id = readIdentifier(formData);
   if (!id) return { ok: false, error: 'auth.errors.invalidIdentifier', values: { identifier: raw } };
   const password = String(formData.get('password') ?? '');
+  if (!(await allowAuthAttempt('password', id.type === 'email' ? id.email : id.phone))) {
+    return { ok: false, error: 'auth.errors.rateLimited', values: { identifier: raw } };
+  }
 
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.signInWithPassword(
@@ -41,6 +45,9 @@ export async function requestOtp(_prev: ActionResult, formData: FormData): Promi
   const raw = String(formData.get('identifier') ?? '');
   const id = readIdentifier(formData);
   if (!id) return { ok: false, error: 'auth.errors.invalidIdentifier', values: { identifier: raw } };
+  if (!(await allowAuthAttempt('otp_send', id.type === 'email' ? id.email : id.phone))) {
+    return { ok: false, error: 'auth.errors.rateLimited', values: { identifier: raw } };
+  }
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.signInWithOtp(
@@ -63,6 +70,9 @@ export async function verifyOtp(_prev: ActionResult, formData: FormData): Promis
   const id = readIdentifier(formData);
   if (!id) return { ok: false, error: 'auth.errors.invalidIdentifier', values: { identifier: raw } };
   const token = String(formData.get('token') ?? '').trim();
+  if (!(await allowAuthAttempt('otp_verify', id.type === 'email' ? id.email : id.phone))) {
+    return { ok: false, error: 'auth.errors.rateLimited', values: { identifier: raw } };
+  }
 
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.verifyOtp(
