@@ -1,38 +1,19 @@
 'use server';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
 
 import type { ActionResult } from '@/lib/action-result';
 import { mapAuthError } from '@/lib/auth/errors';
 import { normalizeIdentifier, type Identifier } from '@/lib/auth/identifier';
-import { checkTenantAccess } from '@/lib/auth/tenant-access';
-import type { Database } from '@/lib/supabase/database.types';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { currentTenantSlug } from '@/lib/tenant/request';
+import { confirmTenant, LOCAL_SIGN_OUT } from './confirm-tenant';
 
 type Credentials = Exclude<Identifier, { type: 'invalid' }>;
 
 function readIdentifier(formData: FormData): Credentials | null {
   const id = normalizeIdentifier(String(formData.get('identifier') ?? ''));
   return id.type === 'invalid' ? null : id;
-}
-
-/** Signs the user out again unless their profile belongs to this subdomain's institute (Review Focus 1). */
-async function confirmTenant(supabase: SupabaseClient<Database>, userId: string, slug: string): Promise<boolean> {
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, is_active, institutes(slug)')
-    .eq('id', userId)
-    .maybeSingle();
-
-  const access = checkTenantAccess(
-    profile ? { role: profile.role, instituteSlug: profile.institutes?.slug ?? null, isActive: profile.is_active } : null,
-    slug,
-  );
-  if (access === 'ok') return true;
-  await supabase.auth.signOut();
-  return false;
 }
 
 export async function signInWithPassword(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -99,6 +80,6 @@ export async function verifyOtp(_prev: ActionResult, formData: FormData): Promis
 
 export async function signOut(): Promise<void> {
   const supabase = await createServerSupabase();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut(LOCAL_SIGN_OUT);
   redirect('/login');
 }
