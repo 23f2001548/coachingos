@@ -1,0 +1,119 @@
+{
+  "common": {
+    "appName": "CoachingOS",
+    "tagline": "Students, attendance, fees and exams for your coaching institute — in one place.",
+    "signOut": "Sign out",
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading…"
+  },
+  "roles": {
+    "platform_owner": "Platform owner",
+    "owner": "Owner",
+    "admin": "Admin",
+    "accountant": "Accountant",
+    "teacher": "Teacher",
+    "student": "Student",
+    "guardian": "Parent/Guardian"
+  },
+  "tenant": {
+    "notFound": {
+      "title": "Institute not found",
+      "body": "Check the web address. It should look like yourinstitute.coachingos.in."
+    },
+    "suspended": {
+      "title": "{name} is temporarily unavailable",
+      "body": "This institute's account is suspended. Please contact the institute office."
+    },
+    "forbidden": {
+      "title": "You don't have access to this page",
+      "body": "Ask your institute admin if you need access."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in to {institute}",
+      "identifier": "Email or mobile number",
+      "password": "Password",
+      "submit": "Sign in",
+      "tabPassword": "Password",
+      "tabOtp": "One-time code",
+      "sendCode": "Send code",
+      "code": "6-digit code",
+      "verify": "Verify and sign in",
+      "codeSent": "If an account exists for {identifier}, we have sent a code."
+    },
+    "errors": {
+      "rateLimited": "Too many attempts. Please wait a minute and try again.",
+      "invalidCredentials": "Incorrect email/phone or password.",
+      "otpExpired": "This code has expired. Request a new one.",
+      "wrongInstitute": "This account does not belong to this institute.",
+      "invalidIdentifier": "Enter a valid email or 10-digit mobile number.",
+      "generic": "Something went wrong. Please try again.",
+      "linkInvalid": "This link is invalid or has expired. Ask your institute for a new invite, or sign in with a one-time code."
+    },
+    "setPassword": {
+      "title": "Choose your password",
+      "body": "You will use it with your email or mobile number to sign in.",
+      "password": "New password",
+      "confirm": "Confirm password",
+      "submit": "Save password",
+      "tooShort": "Use at least 8 characters.",
+      "mismatch": "The passwords do not match."
+    },
+    "demoHint": "Demo accounts: owner@alpha.test, admin@alpha.test, teacher@alpha.test (or 99999 00001) … password password123, one-time code 123456."
+  },
+  "dashboard": {
+    "title": "Today",
+    "activeStaff": "Active staff",
+    "teachers": "Teachers",
+    "inactiveStaff": "Inactive accounts"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "staff": "Staff",
+    "menu": "Menu"
+  },
+  "staff": {
+    "title": "Staff",
+    "empty": "No staff yet. Invite your first team member below.",
+    "table": {
+      "name": "Name",
+      "contact": "Email / phone",
+      "role": "Role",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "you": "You"
+    },
+    "actions": {
+      "changeRole": "Change role",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "reason": "Reason (required)",
+      "confirm": "Confirm",
+      "edit": "Edit"
+    },
+    "invite": {
+      "title": "Invite staff",
+      "fullName": "Full name",
+      "identifier": "Email or mobile number",
+      "role": "Role",
+      "submit": "Send invite",
+      "success": "Invitation sent."
+    },
+    "errors": {
+      "forbidden": "You are not allowed to make this change.",
+      "lastOwner": "The institute must keep at least one active owner.",
+      "reasonRequired": "Please give a reason for this change.",
+      "invalidRole": "That role cannot be assigned here.",
+      "alreadyExists": "An account with this email or phone already exists.",
+      "invalidInput": "Please check the highlighted fields.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "count": "{count, plural, =1 {# member} other {# members}}"
+  },
+  "demo": {
+    "banner": "Demo mode — sample data only. Nothing is saved to a database."
+  }
+}
