@@ -327,6 +327,73 @@ export type Database = {
         Args: { p_profile_id: string; p_active: boolean; p_reason: string };
         Returns: undefined;
       };
+      create_student: {
+        Args: {
+          p_full_name: string;
+          p_date_of_birth: string | null;
+          p_gender: Gender | null;
+          p_phone: string | null;
+          p_address: string | null;
+          p_admission_date: string;
+          p_guardians: Json;
+          p_batch_id?: string | null;
+        };
+        Returns: { id: string; roll_number: string }[];
+      };
+      update_student: {
+        Args: {
+          p_id: string;
+          p_full_name: string;
+          p_date_of_birth: string | null;
+          p_gender: Gender | null;
+          p_phone: string | null;
+          p_address: string | null;
+          p_admission_date: string;
+        };
+        Returns: undefined;
+      };
+      set_student_status: {
+        Args: { p_id: string; p_status: StudentStatus; p_reason: string };
+        Returns: undefined;
+      };
+      link_guardian: {
+        Args: {
+          p_student: string;
+          p_full_name: string;
+          p_phone: string;
+          p_email: string | null;
+          p_relation: GuardianRelation;
+          p_is_primary: boolean;
+        };
+        Returns: string;
+      };
+      unlink_guardian: {
+        Args: { p_student: string; p_guardian: string };
+        Returns: undefined;
+      };
+      save_batch: {
+        Args: {
+          p_id: string | null;
+          p_name: string;
+          p_subjects: string[];
+          p_schedule: Json;
+          p_capacity: number | null;
+          p_teacher_ids: string[];
+        };
+        Returns: string;
+      };
+      enroll_student: {
+        Args: { p_student: string; p_batch: string; p_started_on: string };
+        Returns: string;
+      };
+      transfer_student: {
+        Args: { p_student: string; p_from_batch: string; p_to_batch: string; p_on: string };
+        Returns: string;
+      };
+      end_enrollment: {
+        Args: { p_student: string; p_batch: string; p_on: string; p_reason: EnrollmentEndReason };
+        Returns: undefined;
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
