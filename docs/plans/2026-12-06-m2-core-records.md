@@ -144,12 +144,12 @@ git commit -m "feat(records): roll number format, IST dates, batch schedule rule
   - `BatchRow = { id; name; subjects: string[]; schedule: ScheduleSlot[]; capacity: number | null; enrolledCount: number; teacherNames: string[] }`
   - `BatchDetail = BatchRow & { teacherIds: string[]; roster: { studentId; rollNumber; fullName; startedOn }[] }`
 - Produces, in `students/schemas.ts`:
-  - `studentFieldsSchema`, `guardianInputSchema`, `newStudentSchema` (fields + `guardians` + `batchId?`), `statusChangeSchema`, `enrollSchema`, `transferSchema`, `endEnrollmentSchema`.
+  - `studentFieldsSchema`, `guardianInputSchema`, `newStudentSchema` (fields + `guardians` + `batchId?`), `statusChangeSchema`, `enrollSchema`, `transferSchema`, `endEnrollmentSchema`, with inferred types `StudentFieldsInput`, `GuardianInput` and `NewStudentInput` (`z.infer` of the first three).
   - `formToNewStudent(fd: FormData): unknown`, which reads `guardians.0.fullName` style names into an array and drops guardian blocks that are entirely empty.
   - `parseStudentFilters(sp: Record<string, string | string[] | undefined>): StudentFilters`
   - `toSearchPattern(q: string): string | null`
   - `idParam` (zod uuid)
-- Produces, in `batches/schemas.ts`: `batchInputSchema = { name, subjects: string[], schedule, capacity: number | null, teacherIds: string[] }`.
+- Produces, in `batches/schemas.ts`: `batchInputSchema = { name, subjects: string[], schedule, capacity: number | null, teacherIds: string[] }`, with inferred type `BatchInput`.
 - Produces, in `records-errors.ts`:
   - `RecordsError = 'forbidden' | 'invalid_input' | 'reason_required' | 'not_found' | 'batch_full' | 'already_enrolled' | 'not_enrolled' | 'same_batch' | 'capacity_below_enrolled' | 'last_guardian'`
   - `recordsErrorKey(code: string | undefined): string`, which maps a code to `records.errors.<camelCase>` and anything unknown to `records.errors.generic`.
@@ -198,7 +198,7 @@ expect(idParam.safeParse('00000000-0000-4000-8000-000000000001').success).toBe(t
 // batch-schemas.test.ts
 expect(batchInputSchema.parse({ name: 'JEE Physics 2027', subjects: 'Physics, ', schedule: [], capacity: '', teacherIds: [] }))
   .toEqual({ name: 'JEE Physics 2027', subjects: ['Physics'], schedule: [], capacity: null, teacherIds: [] });
-expect(batchInputSchema.safeParse({ name: 'X', subjects: '', schedule: [], capacity: '0', teacherIds: [] }).success).toBe(false);
+expect(batchInputSchema.safeParse({ name: 'Chemistry', subjects: '', schedule: [], capacity: '0', teacherIds: [] }).success).toBe(false);
 
 // records-errors.test.ts
 expect(recordsErrorKey('batch_full')).toBe('records.errors.batchFull');
@@ -629,6 +629,7 @@ expect(toViewer({ userId: 'u', instituteId: 'i', role: 'teacher', fullName: 'T' 
 ## Not in this plan
 
 - Documents and the photo upload to R2 (M2b).
+- Choosing a fee plan for a batch. `batches.fee_plan_id` exists (nullable, no FK) and gets its FK and form field in M3.
 - CSV import (M8).
 - The fee-status filter (M3).
 - Portal pages for students and guardians (later milestone). The RLS rules for them are already written and tested in Task 4.
