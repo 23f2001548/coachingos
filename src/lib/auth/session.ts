@@ -3,6 +3,7 @@ import 'server-only';
 import { forbidden, redirect } from 'next/navigation';
 import { cache } from 'react';
 
+import { currentDemoUser, demoStore, isDemoMode } from '@/lib/demo/server';
 import { createServerSupabase } from '@/lib/supabase/server';
 import type { Role } from './roles';
 import { checkTenantAccess } from './tenant-access';
@@ -16,6 +17,7 @@ export type SessionContext = {
 
 /** The signed-in user's context on this tenant, or null (signed out, no profile, other institute). */
 export const getSessionContext = cache(async (tenantSlug: string): Promise<SessionContext | null> => {
+  if (isDemoMode()) return demoSessionContext(tenantSlug);
   const supabase = await createServerSupabase();
   const {
     data: { user },
@@ -39,6 +41,15 @@ export const getSessionContext = cache(async (tenantSlug: string): Promise<Sessi
 
   return { userId: profile.id, instituteId: profile.institute_id, role: profile.role, fullName: profile.full_name };
 });
+
+async function demoSessionContext(tenantSlug: string): Promise<SessionContext | null> {
+  const user = await currentDemoUser();
+  const tenant = demoStore().tenant(tenantSlug);
+  if (!user || !tenant || tenant.status !== 'active') return null;
+  const access = checkTenantAccess({ role: user.role, instituteSlug: user.slug, isActive: user.isActive }, tenantSlug);
+  if (access !== 'ok') return null;
+  return { userId: user.id, instituteId: tenant.id, role: user.role, fullName: user.fullName };
+}
 
 export async function requireSession(tenantSlug: string): Promise<SessionContext> {
   const session = await getSessionContext(tenantSlug);

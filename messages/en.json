@@ -60,7 +60,8 @@
       "submit": "Save password",
       "tooShort": "Use at least 8 characters.",
       "mismatch": "The passwords do not match."
-    }
+    },
+    "demoHint": "Demo accounts: owner@alpha.test, admin@alpha.test, teacher@alpha.test (or 99999 00001) … password password123, one-time code 123456."
   },
   "dashboard": {
     "welcome": "Welcome, {name}",
@@ -106,5 +107,8 @@
       "invalidInput": "Please check the highlighted fields.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "demo": {
+    "banner": "Demo mode — sample data only. Nothing is saved to a database."
   }
 }

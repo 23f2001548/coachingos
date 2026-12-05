@@ -4,21 +4,34 @@ import { InviteStaffForm } from '@/features/staff/components/invite-staff-form';
 import { StaffRowActions } from '@/features/staff/components/staff-row-actions';
 import { STAFF_ROLES } from '@/lib/auth/roles';
 import { requireRole } from '@/lib/auth/session';
+import { demoStore, isDemoMode } from '@/lib/demo/server';
 import { createServerSupabase } from '@/lib/supabase/server';
+
+type StaffRow = { id: string; full_name: string; email: string | null; phone: string | null; role: string; is_active: boolean };
+
+async function loadStaff(slug: string): Promise<StaffRow[]> {
+  if (isDemoMode()) {
+    return demoStore()
+      .staff(slug)
+      .map((u) => ({ id: u.id, full_name: u.fullName, email: u.email, phone: u.phone, role: u.role, is_active: u.isActive }));
+  }
+  // RLS limits this to the caller's institute.
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, email, phone, role, is_active')
+    .in('role', [...STAFF_ROLES])
+    .order('full_name');
+  if (error) throw new Error(`Loading staff failed: ${error.message}`);
+  return data;
+}
 
 export default async function StaffPage({ params }: PageProps<'/t/[tenant]/settings/staff'>) {
   const { tenant: slug } = await params;
   const session = await requireRole(slug, ['owner', 'admin']);
   const t = await getTranslations();
 
-  // RLS limits this to the caller's institute.
-  const supabase = await createServerSupabase();
-  const { data: staff, error } = await supabase
-    .from('profiles')
-    .select('id, full_name, email, phone, role, is_active')
-    .in('role', [...STAFF_ROLES])
-    .order('full_name');
-  if (error) throw new Error(`Loading staff failed: ${error.message}`);
+  const staff = await loadStaff(slug);
 
   const assignable = session.role === 'owner' ? STAFF_ROLES : STAFF_ROLES.filter((r) => r !== 'owner');
 

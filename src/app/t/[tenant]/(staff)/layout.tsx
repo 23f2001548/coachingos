@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
+import { DemoBanner } from '@/components/demo-banner';
 import { Button } from '@/components/ui';
 import { signOut } from '@/features/auth/actions';
 import { can } from '@/lib/auth/permissions';
@@ -16,6 +17,7 @@ export default async function StaffLayout({ children, params }: LayoutProps<'/t/
 
   return (
     <div className="flex min-h-screen flex-col">
+      <DemoBanner />
       <header className="border-b border-zinc-200 dark:border-zinc-800">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <span className="font-semibold">{tenant?.name}</span>

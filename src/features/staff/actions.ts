@@ -6,6 +6,8 @@ import type { ActionResult } from '@/lib/action-result';
 import { normalizeIdentifier } from '@/lib/auth/identifier';
 import { requireRole } from '@/lib/auth/session';
 import { appRootDomain } from '@/lib/env';
+import { demoStore, isDemoMode } from '@/lib/demo/server';
+import type { DemoError } from '@/lib/demo/store';
 import { createAdminSupabase } from '@/lib/supabase/admin';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { tenantOrigin } from '@/lib/tenant/host';
@@ -30,6 +32,14 @@ function mapMembershipError(message: string | undefined): string {
   }
 }
 
+const DEMO_ERRORS: Record<DemoError, string> = {
+  forbidden: 'staff.errors.forbidden',
+  last_owner: 'staff.errors.lastOwner',
+  reason_required: 'staff.errors.reasonRequired',
+  invalid_role: 'staff.errors.invalidRole',
+  already_exists: 'staff.errors.alreadyExists',
+};
+
 async function managerSession() {
   const slug = await currentTenantSlug();
   if (!slug) throw new Error('Staff actions are only available on an institute subdomain');
@@ -49,6 +59,13 @@ export async function inviteStaff(_prev: ActionResult, formData: FormData): Prom
 
   const id = normalizeIdentifier(parsed.data.identifier);
   if (id.type === 'invalid') return { ok: false, error: 'staff.errors.invalidInput', values };
+
+  if (isDemoMode()) {
+    const err = demoStore().invite(session.userId, { fullName: parsed.data.fullName, identifier: id, role: parsed.data.role });
+    if (err) return { ok: false, error: DEMO_ERRORS[err], values };
+    refresh();
+    return { ok: true, message: 'staff.invite.success' };
+  }
 
   const admin = createAdminSupabase();
   const created =
@@ -91,11 +108,18 @@ export async function inviteStaff(_prev: ActionResult, formData: FormData): Prom
 }
 
 export async function changeRole(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  await managerSession();
+  const { session } = await managerSession();
   const role = staffRoleSchema.safeParse(formData.get('role'));
   const reason = reasonSchema.safeParse(formData.get('reason') ?? '');
   if (!role.success) return { ok: false, error: 'staff.errors.invalidRole' };
   if (!reason.success) return { ok: false, error: 'staff.errors.reasonRequired' };
+
+  if (isDemoMode()) {
+    const err = demoStore().changeRole(session.userId, String(formData.get('profileId') ?? ''), role.data, reason.data);
+    if (err) return { ok: false, error: DEMO_ERRORS[err] };
+    refresh();
+    return { ok: true };
+  }
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.rpc('change_member_role', {
@@ -109,9 +133,21 @@ export async function changeRole(_prev: ActionResult, formData: FormData): Promi
 }
 
 export async function setActive(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  await managerSession();
+  const { session } = await managerSession();
   const reason = reasonSchema.safeParse(formData.get('reason') ?? '');
   if (!reason.success) return { ok: false, error: 'staff.errors.reasonRequired' };
+
+  if (isDemoMode()) {
+    const err = demoStore().setActive(
+      session.userId,
+      String(formData.get('profileId') ?? ''),
+      formData.get('active') === 'true',
+      reason.data,
+    );
+    if (err) return { ok: false, error: DEMO_ERRORS[err] };
+    refresh();
+    return { ok: true };
+  }
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.rpc('set_member_active', {

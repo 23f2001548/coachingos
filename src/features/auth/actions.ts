@@ -6,6 +6,9 @@ import type { ActionResult } from '@/lib/action-result';
 import { mapAuthError } from '@/lib/auth/errors';
 import { normalizeIdentifier, type Identifier } from '@/lib/auth/identifier';
 import { allowAuthAttempt } from '@/lib/auth/rate-limit';
+import { checkTenantAccess } from '@/lib/auth/tenant-access';
+import { clearDemoUser, demoStore, isDemoMode, setDemoUser } from '@/lib/demo/server';
+import { DEMO_OTP, type DemoUser } from '@/lib/demo/store';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { currentTenantSlug } from '@/lib/tenant/request';
 import { confirmTenant, LOCAL_SIGN_OUT } from './confirm-tenant';
@@ -25,6 +28,7 @@ export async function signInWithPassword(_prev: ActionResult, formData: FormData
   const id = readIdentifier(formData);
   if (!id) return { ok: false, error: 'auth.errors.invalidIdentifier', values: { identifier: raw } };
   const password = String(formData.get('password') ?? '');
+  if (isDemoMode()) return demoSignIn(demoStore().signIn(id, password), slug, raw);
   if (!(await allowAuthAttempt('password', id.type === 'email' ? id.email : id.phone))) {
     return { ok: false, error: 'auth.errors.rateLimited', values: { identifier: raw } };
   }
@@ -45,6 +49,7 @@ export async function requestOtp(_prev: ActionResult, formData: FormData): Promi
   const raw = String(formData.get('identifier') ?? '');
   const id = readIdentifier(formData);
   if (!id) return { ok: false, error: 'auth.errors.invalidIdentifier', values: { identifier: raw } };
+  if (isDemoMode()) return { ok: true, message: 'auth.login.codeSent', values: { identifier: raw } };
   if (!(await allowAuthAttempt('otp_send', id.type === 'email' ? id.email : id.phone))) {
     return { ok: false, error: 'auth.errors.rateLimited', values: { identifier: raw } };
   }
@@ -70,6 +75,7 @@ export async function verifyOtp(_prev: ActionResult, formData: FormData): Promis
   const id = readIdentifier(formData);
   if (!id) return { ok: false, error: 'auth.errors.invalidIdentifier', values: { identifier: raw } };
   const token = String(formData.get('token') ?? '').trim();
+  if (isDemoMode()) return demoSignIn(token === DEMO_OTP ? (demoStore().find(id) ?? null) : null, slug, raw);
   if (!(await allowAuthAttempt('otp_verify', id.type === 'email' ? id.email : id.phone))) {
     return { ok: false, error: 'auth.errors.rateLimited', values: { identifier: raw } };
   }
@@ -88,7 +94,20 @@ export async function verifyOtp(_prev: ActionResult, formData: FormData): Promis
   redirect('/dashboard');
 }
 
+/** DEMO_MODE sign-in: same outcomes as the real flow, against the in-memory demo accounts. */
+async function demoSignIn(user: DemoUser | null, slug: string, raw: string): Promise<ActionResult> {
+  if (!user) return { ok: false, error: 'auth.errors.invalidCredentials', values: { identifier: raw } };
+  const access = checkTenantAccess({ role: user.role, instituteSlug: user.slug, isActive: user.isActive }, slug);
+  if (access !== 'ok') return { ok: false, error: 'auth.errors.wrongInstitute', values: { identifier: raw } };
+  await setDemoUser(user.id);
+  redirect('/dashboard');
+}
+
 export async function signOut(): Promise<void> {
+  if (isDemoMode()) {
+    await clearDemoUser();
+    redirect('/login');
+  }
   const supabase = await createServerSupabase();
   await supabase.auth.signOut(LOCAL_SIGN_OUT);
   redirect('/login');
