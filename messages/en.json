@@ -49,7 +49,17 @@
       "otpExpired": "This code has expired. Request a new one.",
       "wrongInstitute": "This account does not belong to this institute.",
       "invalidIdentifier": "Enter a valid email or 10-digit mobile number.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "linkInvalid": "This link is invalid or has expired. Ask your institute for a new invite, or sign in with a one-time code."
+    },
+    "setPassword": {
+      "title": "Choose your password",
+      "body": "You will use it with your email or mobile number to sign in.",
+      "password": "New password",
+      "confirm": "Confirm password",
+      "submit": "Save password",
+      "tooShort": "Use at least 8 characters.",
+      "mismatch": "The passwords do not match."
     }
   },
   "dashboard": {

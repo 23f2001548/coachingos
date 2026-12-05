@@ -2,7 +2,7 @@
  * Creates an institute and invites its first owner (pilot onboarding until the M8 admin panel exists).
  *   npm run bootstrap:institute -- --slug abc --name "ABC Classes" --owner-email o@abc.in --owner-name "Owner"
  */
-import { SLUG_PATTERN, RESERVED_SUBDOMAINS } from '../src/lib/tenant/host';
+import { RESERVED_SUBDOMAINS, SLUG_PATTERN, tenantOrigin } from '../src/lib/tenant/host';
 import { parseArgs } from './lib/args';
 import { createServiceClient, run } from './lib/service-client';
 
@@ -24,7 +24,7 @@ run(async () => {
   if (instituteError) throw new Error(`Institute insert failed: ${instituteError.message}`);
 
   const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(ownerEmail, {
-    redirectTo: `${root.startsWith('localhost') ? 'http' : 'https'}://${slug}.${root}/login`,
+    redirectTo: `${tenantOrigin(slug, root)}/auth/confirm`,
   });
   if (inviteError) throw new Error(`Owner invite failed: ${inviteError.message}`);
 

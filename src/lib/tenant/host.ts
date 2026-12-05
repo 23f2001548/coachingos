@@ -78,3 +78,9 @@ export function resolveRewrite(pathname: string, target: HostTarget): RewriteDec
       return { type: 'not-found' };
   }
 }
+
+/** Public origin of a tenant, e.g. https://abc.yourapp.com (http for local *.localhost dev). */
+export function tenantOrigin(slug: string, rootDomain: string): string {
+  const scheme = /^localhost(:\d+)?$/.test(rootDomain) ? 'http' : 'https';
+  return `${scheme}://${slug}.${rootDomain}`;
+}

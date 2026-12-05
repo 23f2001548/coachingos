@@ -8,6 +8,7 @@ import { requireRole } from '@/lib/auth/session';
 import { appRootDomain } from '@/lib/env';
 import { createAdminSupabase } from '@/lib/supabase/admin';
 import { createServerSupabase } from '@/lib/supabase/server';
+import { tenantOrigin } from '@/lib/tenant/host';
 import { currentTenantSlug } from '@/lib/tenant/request';
 import { inviteStaffSchema, reasonSchema, staffRoleSchema } from './schemas';
 
@@ -50,11 +51,10 @@ export async function inviteStaff(_prev: ActionResult, formData: FormData): Prom
   if (id.type === 'invalid') return { ok: false, error: 'staff.errors.invalidInput', values };
 
   const admin = createAdminSupabase();
-  const root = appRootDomain();
   const created =
     id.type === 'email'
       ? await admin.auth.admin.inviteUserByEmail(id.email, {
-          redirectTo: `${root.startsWith('localhost') ? 'http' : 'https'}://${slug}.${root}/login`,
+          redirectTo: `${tenantOrigin(slug, appRootDomain())}/auth/confirm`,
         })
       : await admin.auth.admin.createUser({ phone: id.phone, phone_confirm: true });
 
