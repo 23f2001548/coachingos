@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "db:types": "supabase gen types typescript --local --schema public,app > src/lib/supabase/database.types.ts",
     "bootstrap:institute": "tsx --env-file=.env.local scripts/bootstrap-institute.ts",
-    "bootstrap:platform-owner": "tsx --env-file=.env.local scripts/create-platform-owner.ts"
+    "bootstrap:platform-owner": "tsx --env-file=.env.local scripts/create-platform-owner.ts",
+    "stress:roll": "tsx --env-file=.env.local scripts/stress-roll-numbers.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

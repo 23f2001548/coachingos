@@ -27,6 +27,14 @@ const BUTTON_LOOK: Record<ButtonVariant, string> = {
   quiet: 'text-fg-2 hover:bg-raised hover:text-fg',
 };
 
+/** Button look for a <Link> (navigation styled as an action). */
+export function buttonClass(variant: ButtonVariant = 'primary', className = '') {
+  return (
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium ' +
+    `transition-[background-color,color] duration-150 ease-out md:min-h-9 ${BUTTON_LOOK[variant]} ${className}`
+  );
+}
+
 export function Button({ variant = 'primary', className = '', ...props }: ComponentProps<'button'> & { variant?: ButtonVariant }) {
   return (
     <button
@@ -74,5 +82,17 @@ export function PageHeader({ title, meta, children }: { title: string; meta?: Re
       </div>
       {children}
     </header>
+  );
+}
+
+/** An inline action that opens in place (Transfer, Add guardian…). Native <details>, so it works without JS. */
+export function Disclosure({ summary, children }: { summary: ReactNode; children: ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-control text-sm font-medium text-fg-2 transition-colors duration-150 ease-out hover:text-fg group-open:text-fg md:min-h-9 [&::-webkit-details-marker]:hidden">
+        {summary}
+      </summary>
+      <div className="pb-2 pt-3">{children}</div>
+    </details>
   );
 }
