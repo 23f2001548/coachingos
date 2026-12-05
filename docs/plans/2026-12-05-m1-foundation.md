@@ -1,14 +1,12 @@
 # M1 Foundation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** A multi-tenant Next.js app where each institute lives on its own subdomain, users sign in by email/phone with password or OTP, roles are enforced, and Postgres RLS guarantees no institute can see another's data.
 
 **Architecture:** Next.js App Router; a proxy (middleware) maps `{slug}.ROOT` to `/t/{slug}/…`. Supabase holds auth and data; tenant context comes from `profiles` via `security definer` SQL helpers used by every RLS policy (roadmap A3). Role changes go through SQL RPCs that also write the audit log.
 
 **Tech Stack:** Next.js (latest, App Router, TypeScript strict), Tailwind, `@supabase/supabase-js`, `@supabase/ssr`, Supabase CLI (local Docker stack), pgTAP, Vitest, Playwright, next-intl, zod, tsx.
 
-**Spec:** `docs/specs/2026-12-prd-coaching-platform.md` · Roadmap: `docs/superpowers/plans/2026-12-05-coachingos-roadmap.md` (decisions A1–A15 apply).
+**Spec:** `docs/specs/2026-12-prd-coaching-platform.md` · Roadmap: `docs/plans/2026-12-05-coachingos-roadmap.md` (decisions A1–A15 apply).
 
 **Prerequisites:** Node ≥ 22, Docker Desktop running (Supabase local stack), Chromium for Playwright (`npx playwright install chromium`).
 

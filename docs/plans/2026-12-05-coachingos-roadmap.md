@@ -1,7 +1,7 @@
 # CoachingOS Roadmap & Architecture
 
 > Master plan. Each milestone below gets its own detailed task-level plan in
-> `docs/superpowers/plans/` written when the previous milestone has landed, so
+> `docs/plans/` written when the previous milestone has landed, so
 > its Interfaces blocks can cite real code. Milestone 1 is already detailed in
 > `2026-12-05-m1-foundation.md`.
 
