@@ -64,12 +64,15 @@
     "demoHint": "Demo accounts: owner@alpha.test, admin@alpha.test, teacher@alpha.test (or 99999 00001) … password password123, one-time code 123456."
   },
   "dashboard": {
-    "welcome": "Welcome, {name}",
-    "signedInAs": "Signed in as {role}"
+    "title": "Today",
+    "activeStaff": "Active staff",
+    "teachers": "Teachers",
+    "inactiveStaff": "Inactive accounts"
   },
   "nav": {
     "dashboard": "Dashboard",
-    "staff": "Staff"
+    "staff": "Staff",
+    "menu": "Menu"
   },
   "staff": {
     "title": "Staff",
@@ -88,7 +91,8 @@
       "activate": "Activate",
       "deactivate": "Deactivate",
       "reason": "Reason (required)",
-      "confirm": "Confirm"
+      "confirm": "Confirm",
+      "edit": "Edit"
     },
     "invite": {
       "title": "Invite staff",
@@ -106,7 +110,8 @@
       "alreadyExists": "An account with this email or phone already exists.",
       "invalidInput": "Please check the highlighted fields.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "count": "{count, plural, =1 {# member} other {# members}}"
   },
   "demo": {
     "banner": "Demo mode — sample data only. Nothing is saved to a database."

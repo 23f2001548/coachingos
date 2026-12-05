@@ -11,8 +11,8 @@ export default async function SetPasswordPage({ params }: PageProps<'/t/[tenant]
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-8 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-zinc-700 dark:text-zinc-300">{t('body')}</p>
+        <h1 className="text-[28px] font-medium leading-[1.15] text-fg">{t('title')}</h1>
+        <p className="text-fg-2">{t('body')}</p>
       </div>
       <SetPasswordForm />
     </main>

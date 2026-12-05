@@ -1,12 +1,14 @@
-import Link from 'next/link';
+import { LogOut } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { DemoBanner } from '@/components/demo-banner';
+import { MobileNav } from '@/components/shell/mobile-nav';
+import { NavLinks, type NavItem } from '@/components/shell/nav-links';
 import { Button } from '@/components/ui';
 import { signOut } from '@/features/auth/actions';
 import { can } from '@/lib/auth/permissions';
 import { STAFF_ROLES } from '@/lib/auth/roles';
-import { requireRole } from '@/lib/auth/session';
+import { requireRole, type SessionContext } from '@/lib/auth/session';
 import { getTenant } from '@/lib/tenant/get-tenant';
 
 export default async function StaffLayout({ children, params }: LayoutProps<'/t/[tenant]'>) {
@@ -15,33 +17,50 @@ export default async function StaffLayout({ children, params }: LayoutProps<'/t/
   const tenant = await getTenant(slug);
   const t = await getTranslations();
 
+  const items: NavItem[] = [{ href: '/dashboard', label: t('nav.dashboard'), icon: 'dashboard' }];
+  if (can(session.role, 'staff.manage')) items.push({ href: '/settings/staff', label: t('nav.staff'), icon: 'staff' });
+
+  const account = <AccountBlock session={session} roleLabel={t(`roles.${session.role}`)} signOutLabel={t('common.signOut')} />;
+
   return (
     <div className="flex min-h-screen flex-col">
       <DemoBanner />
-      <header className="border-b border-zinc-200 dark:border-zinc-800">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <span className="font-semibold">{tenant?.name}</span>
-          <nav className="flex gap-4 text-sm">
-            <Link href="/dashboard" className="py-2 underline-offset-4 hover:underline">
-              {t('nav.dashboard')}
-            </Link>
-            {can(session.role, 'staff.manage') ? (
-              <Link href="/settings/staff" className="py-2 underline-offset-4 hover:underline">
-                {t('nav.staff')}
-              </Link>
-            ) : null}
-          </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            <span className="text-zinc-700 dark:text-zinc-300">{session.fullName}</span>
-            <form action={signOut}>
-              <Button type="submit" variant="secondary">
-                {t('common.signOut')}
-              </Button>
-            </form>
+      <div className="flex flex-1 flex-col md:flex-row">
+        {/* Desktop sidebar */}
+        <aside className="hidden w-[248px] shrink-0 flex-col border-r border-line bg-sidebar md:flex">
+          <div className="flex h-16 items-center px-5">
+            <span className="truncate text-base font-medium text-fg">{tenant?.name}</span>
           </div>
-        </div>
-      </header>
-      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</div>
+          <nav className="flex-1 px-3">
+            <NavLinks items={items} />
+          </nav>
+          <div className="border-t border-line p-3">{account}</div>
+        </aside>
+
+        {/* Phone top bar */}
+        <header className="relative flex h-14 items-center justify-between border-b border-line bg-sidebar pl-4 pr-2 md:hidden">
+          <span className="truncate text-base font-medium text-fg">{tenant?.name}</span>
+          <MobileNav items={items} menuLabel={t('nav.menu')} footer={account} />
+        </header>
+
+        <main className="w-full max-w-[1440px] flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function AccountBlock({ session, roleLabel, signOutLabel }: { session: SessionContext; roleLabel: string; signOutLabel: string }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <div className="min-w-0 px-2">
+        <p className="truncate text-sm font-medium text-fg">{session.fullName}</p>
+        <p className="truncate text-xs text-fg-3">{roleLabel}</p>
+      </div>
+      <form action={signOut}>
+        <Button type="submit" variant="quiet" aria-label={signOutLabel} title={signOutLabel} className="px-3">
+          <LogOut aria-hidden size={16} strokeWidth={1.5} />
+        </Button>
+      </form>
     </div>
   );
 }

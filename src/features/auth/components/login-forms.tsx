@@ -14,7 +14,7 @@ export function LoginForms() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" className="grid grid-cols-2 gap-2">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-control bg-raised p-1">
         {(['password', 'otp'] as const).map((value) => (
           <button
             key={value}
@@ -22,10 +22,8 @@ export function LoginForms() {
             type="button"
             aria-selected={tab === value}
             onClick={() => setTab(value)}
-            className={`min-h-11 rounded-md text-sm font-medium ${
-              tab === value
-                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                : 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200'
+            className={`min-h-10 rounded-[4px] text-sm font-medium transition-colors duration-150 ease-out md:min-h-8 ${
+              tab === value ? 'bg-surface text-fg shadow-sm' : 'text-fg-2 hover:text-fg'
             }`}
           >
             {value === 'password' ? t('tabPassword') : t('tabOtp')}

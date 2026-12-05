@@ -64,12 +64,15 @@
     "demoHint": "डेमो खाते: owner@alpha.test, admin@alpha.test, teacher@alpha.test (या 99999 00001) … पासवर्ड password123, वन-टाइम कोड 123456।"
   },
   "dashboard": {
-    "welcome": "स्वागत है, {name}",
-    "signedInAs": "{role} के रूप में साइन इन"
+    "title": "आज",
+    "activeStaff": "सक्रिय स्टाफ़",
+    "teachers": "शिक्षक",
+    "inactiveStaff": "निष्क्रिय खाते"
   },
   "nav": {
     "dashboard": "डैशबोर्ड",
-    "staff": "स्टाफ़"
+    "staff": "स्टाफ़",
+    "menu": "मेनू"
   },
   "staff": {
     "title": "स्टाफ़",
@@ -88,7 +91,8 @@
       "activate": "सक्रिय करें",
       "deactivate": "निष्क्रिय करें",
       "reason": "कारण (ज़रूरी)",
-      "confirm": "पुष्टि करें"
+      "confirm": "पुष्टि करें",
+      "edit": "बदलें"
     },
     "invite": {
       "title": "स्टाफ़ आमंत्रित करें",
@@ -106,7 +110,8 @@
       "alreadyExists": "इस ईमेल या फ़ोन से खाता पहले से मौजूद है।",
       "invalidInput": "कृपया चिह्नित फ़ील्ड जाँचें।",
       "generic": "कुछ गलत हो गया। कृपया फिर कोशिश करें।"
-    }
+    },
+    "count": "{count, plural, =1 {# सदस्य} other {# सदस्य}}"
   },
   "demo": {
     "banner": "डेमो मोड — केवल नमूना डेटा। कुछ भी डेटाबेस में सहेजा नहीं जाता।"

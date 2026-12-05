@@ -1,16 +1,43 @@
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import { io } from 'next/cache';
 
+import { PageHeader } from '@/components/ui';
+import { loadStaff } from '@/features/staff/queries';
+import { can } from '@/lib/auth/permissions';
 import { requireSession } from '@/lib/auth/session';
 
 export default async function DashboardPage({ params }: PageProps<'/t/[tenant]/dashboard'>) {
   const { tenant: slug } = await params;
   const session = await requireSession(slug);
-  const t = await getTranslations();
+  const t = await getTranslations('dashboard');
+  const format = await getFormatter();
+
+  await io(); // the date is per request, never part of a prerendered shell
+  const today = format.dateTime(new Date(), { dateStyle: 'full', timeZone: 'Asia/Kolkata' });
+
+  // Staff figures are the only records that exist before Milestone 2 (students, batches).
+  const staff = can(session.role, 'staff.manage') ? await loadStaff(slug) : null;
+  const stats = staff
+    ? [
+        { label: t('activeStaff'), value: staff.filter((s) => s.isActive).length },
+        { label: t('teachers'), value: staff.filter((s) => s.isActive && s.role === 'teacher').length },
+        { label: t('inactiveStaff'), value: staff.filter((s) => !s.isActive).length },
+      ]
+    : [];
 
   return (
-    <section className="flex flex-col gap-2">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('dashboard.welcome', { name: session.fullName })}</h1>
-      <p className="text-zinc-700 dark:text-zinc-300">{t('dashboard.signedInAs', { role: t(`roles.${session.role}`) })}</p>
-    </section>
+    <div className="flex flex-col gap-8">
+      <PageHeader title={t('title')} meta={today} />
+      {stats.length > 0 ? (
+        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-sm">
+              <dt className="text-sm text-fg-2">{s.label}</dt>
+              <dd className="font-mono text-[28px] font-medium leading-none text-fg">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </div>
   );
 }

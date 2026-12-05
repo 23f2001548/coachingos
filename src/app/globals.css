@@ -1,26 +1,129 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Every color, radius and motion value in the UI comes from these variables
+ * (direction: the institute office counter — register, receipt book, rubber stamp).
+ * Components use the Tailwind names mapped in @theme below (bg-surface, text-fg-2, border-line…),
+ * never raw palette classes.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Surfaces: warm-leaning greys, low saturation so content carries the color */
+  --page: #f8f7f5;
+  --surface: #ffffff;
+  --raised: #f1efec;
+  --sidebar: #f3f2ef;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Text roles */
+  --fg: #1c1a17;
+  --fg-2: #57534e;
+  --fg-3: #736d66;
+
+  /* Hairlines: primary text at ~9% */
+  --line: rgb(28 26 23 / 0.09);
+  --line-strong: rgb(28 26 23 / 0.16);
+
+  /* One accent — stamp vermilion. Text on it is white (5.2:1). */
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --on-accent: #ffffff;
+  --accent-soft: rgb(194 65 12 / 0.08);
+
+  /* Semantic, toned to sit inside the ramp */
+  --positive: #15803d;
+  --negative: #b91c1c;
+  --notice-bg: #fdf3dc;
+  --notice-fg: #6b4511;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.08);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-enter: 320ms;
+
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #141413;
+    --surface: #1a1918;
+    --raised: #242321;
+    --sidebar: #100f0e;
+
+    --fg: #eeece8;
+    --fg-2: #aca69f;
+    --fg-3: #8c867e;
+
+    --line: rgb(238 236 232 / 0.08);
+    --line-strong: rgb(238 236 232 / 0.14);
+
+    /* On dark the accent brightens and carries dark text (7:1). */
+    --accent: #f2773a;
+    --accent-hover: #f59362;
+    --on-accent: #1c1a17;
+    --accent-soft: rgb(242 119 58 / 0.12);
+
+    --positive: #4cc38a;
+    --negative: #e5484d;
+    --notice-bg: #3a2c14;
+    --notice-fg: #f3dcae;
+
+    --shadow-sm: none;
+    --shadow-float: 0 8px 24px rgb(0 0 0 / 0.4);
+
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sidebar: var(--sidebar);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-notice-bg: var(--notice-bg);
+  --color-notice-fg: var(--notice-fg);
+
+  /* Radius by size: tag 4–6, control 8, card 12, panel 16 */
+  --radius-tag: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-float: var(--shadow-float);
+
+  --ease-out: var(--ease);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Figures (roll numbers, amounts, dates) always line up. */
+.font-mono,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

@@ -16,13 +16,13 @@ export function StaffRowActions({ profileId, role, isActive, assignableRoles }: 
   const [activeState, activeAction, activePending] = useActionState(setActive, null);
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+    <div className="flex flex-col gap-3">
       <form action={roleAction} className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="profileId" value={profileId} />
         <label className="sr-only" htmlFor={`role-${profileId}`}>
           {t('staff.table.role')}
         </label>
-        <select id={`role-${profileId}`} name="role" defaultValue={role} className={`${inputClass} w-auto`}>
+        <select id={`role-${profileId}`} name="role" defaultValue={role} className={`${inputClass} sm:w-44`}>
           {assignableRoles.map((r) => (
             <option key={r} value={r}>
               {t(`roles.${r}`)}
@@ -37,7 +37,7 @@ export function StaffRowActions({ profileId, role, isActive, assignableRoles }: 
           name="reason"
           required
           placeholder={t('staff.actions.reason')}
-          className={`${inputClass} w-48`}
+          className={`${inputClass} min-w-0 flex-1 sm:w-56 sm:flex-none`}
         />
         <Button type="submit" variant="secondary" disabled={rolePending}>
           {t('staff.actions.changeRole')}
@@ -55,7 +55,7 @@ export function StaffRowActions({ profileId, role, isActive, assignableRoles }: 
           name="reason"
           required
           placeholder={t('staff.actions.reason')}
-          className={`${inputClass} w-48`}
+          className={`${inputClass} min-w-0 flex-1 sm:w-56 sm:flex-none`}
         />
         <Button type="submit" variant="secondary" disabled={activePending}>
           {isActive ? t('staff.actions.deactivate') : t('staff.actions.activate')}

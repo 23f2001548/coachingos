@@ -13,8 +13,8 @@ export function InviteStaffForm({ assignableRoles }: { assignableRoles: readonly
   const values = state && !state.ok ? state.values : undefined;
 
   return (
-    <form action={action} className="flex max-w-md flex-col gap-4 rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
-      <h2 className="text-lg font-semibold">{t('staff.invite.title')}</h2>
+    <form action={action} className="flex w-full max-w-[480px] flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-sm">
+      <h2 className="text-base font-medium text-fg">{t('staff.invite.title')}</h2>
       <Field label={t('staff.invite.fullName')} htmlFor="invite-name">
         <input id="invite-name" name="fullName" required minLength={2} maxLength={100} defaultValue={values?.fullName} className={inputClass} />
       </Field>
