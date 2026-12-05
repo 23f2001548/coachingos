@@ -115,5 +115,20 @@
   },
   "demo": {
     "banner": "Demo mode — sample data only. Nothing is saved to a database."
+  },
+  "records": {
+    "errors": {
+      "forbidden": "You are not allowed to make this change.",
+      "invalidInput": "Please check the highlighted fields.",
+      "reasonRequired": "Please give a reason for this change.",
+      "notFound": "This record no longer exists.",
+      "batchFull": "This batch is full.",
+      "alreadyEnrolled": "The student is already in this batch.",
+      "notEnrolled": "The student is not in that batch.",
+      "sameBatch": "Pick a different batch to transfer to.",
+      "capacityBelowEnrolled": "More students are enrolled than this capacity allows.",
+      "lastGuardian": "A student needs at least one guardian.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }
