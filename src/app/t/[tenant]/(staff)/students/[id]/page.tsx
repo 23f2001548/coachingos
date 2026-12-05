@@ -26,6 +26,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<'/
   const t = await getTranslations('students');
   const tab = toProfileTab((await searchParams).tab);
   const canEdit = can(session.role, 'students.edit');
+  const canJoin = canEdit && student.status === 'active'; // only active students join or move batches
   const current = student.enrollments.filter((e) => !e.endedOn);
   const history = student.enrollments.filter((e) => e.endedOn);
 
@@ -124,7 +125,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<'/
                     </div>
                     {canEdit ? (
                       <div className="flex flex-wrap gap-x-5 [&>details[open]]:basis-full">
-                        <TransferAction studentId={student.id} fromBatchId={e.batchId} batches={choices} today={today} />
+                        {canJoin ? <TransferAction studentId={student.id} fromBatchId={e.batchId} batches={choices} today={today} /> : null}
                         <EndAction studentId={student.id} batchId={e.batchId} today={today} />
                       </div>
                     ) : null}
@@ -132,7 +133,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<'/
                 ))}
               </ul>
             )}
-            {canEdit ? (
+            {canJoin ? (
               <div className="mt-2 border-t border-line pt-2">
                 <EnrollAction studentId={student.id} batches={choices} today={today} />
               </div>

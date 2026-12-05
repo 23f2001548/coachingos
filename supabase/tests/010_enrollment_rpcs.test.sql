@@ -1,7 +1,7 @@
 -- M2 Task 5 / Review Focus 4: capacity, transfer history and batch rules.
 begin;
 \ir _helpers.psql
-select plan(16);
+select plan(17);
 
 select tests.create_institute('alpha');
 select tests.create_institute('beta');
@@ -56,6 +56,9 @@ select throws_ok(
 select throws_ok(
   format('select public.save_batch(null, %L, %L, %L, null, array[%L]::uuid[])', 'Chemistry', '{}', '[]', tests.profile_id('teacher@beta.test')),
   '22023', 'invalid_input', 'teacher from another institute refused');
+select throws_ok(
+  format('select public.save_batch(null, %L, %L, %L, null, %L)', 'jee physics 2027', '{}', '[]', '{}'),
+  'P0001', 'name_taken', 'a second batch with the same name (any case) is refused');
 select throws_ok(format('select public.end_enrollment(%L, %L, current_date, %L)', :'s2', :'jee', 'transfer'),
   '22023', 'invalid_input', 'end_enrollment cannot claim a transfer');
 select throws_ok(format('select public.enroll_student(%L, %L, current_date)', :'s2', :'beta_batch'),

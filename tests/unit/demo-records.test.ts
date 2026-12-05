@@ -86,6 +86,17 @@ describe('roster filters', () => {
     expect(r.listStudents(owner, { ...ALL, q: '0003' }).rows.map((s) => s.fullName)).toEqual(['Kabir Singh']);
   });
 
+  it('serves the last page when asked for a page past the end', () => {
+    const result = r.listStudents(owner, { ...ALL, page: 99 });
+    expect(result.page).toBe(1);
+    expect(result.rows).toHaveLength(12);
+  });
+
+  it('serves page 1 of nothing when no student matches', () => {
+    const result = r.listStudents(owner, { ...ALL, q: 'zzz', page: 2 });
+    expect(result).toEqual({ rows: [], total: 0, page: 1 });
+  });
+
   it('filters by an open enrollment in a batch', () => {
     expect(r.listStudents(owner, { ...ALL, batchId: NEET }).total).toBe(2);
   });
@@ -168,7 +179,7 @@ describe('enrollments', () => {
   it('refuses another institute\'s ids and inactive students', () => {
     expect(r.enroll(owner, demoIds.student(1), demoIds.batch(101), TODAY)).toBe('not_found');
     expect(r.enroll(owner, demoIds.student(101), MATHS, TODAY)).toBe('not_found');
-    expect(r.enroll(owner, demoIds.student(11), MATHS, TODAY)).toBe('invalid_input');
+    expect(r.enroll(owner, demoIds.student(11), MATHS, TODAY)).toBe('student_inactive');
     expect(r.enroll(teacher, demoIds.student(1), MATHS, TODAY)).toBe('forbidden');
   });
 });
@@ -199,7 +210,7 @@ describe('status and guardians', () => {
   it('refuses a duplicate link and a fourth guardian', () => {
     const one = demoIds.student(1);
     const g = (phone: string) => ({ fullName: 'Some Guardian', phone, email: null, relation: 'other' as const, isPrimary: false });
-    expect(r.linkGuardian(owner, one, g('+919812300001'))).toBe('invalid_input');
+    expect(r.linkGuardian(owner, one, g('+919812300001'))).toBe('guardian_already_linked');
     expect(r.linkGuardian(owner, one, g('+919812300071'))).toBeNull();
     expect(r.linkGuardian(owner, one, g('+919812300072'))).toBeNull();
     expect(r.linkGuardian(owner, one, g('+919812300073'))).toBe('invalid_input');
@@ -221,7 +232,7 @@ describe('saveBatch', () => {
 
   it('refuses unknown teachers and duplicate names', () => {
     expect(r.saveBatch(owner, null, { ...input, teacherIds: ['demo-beta-teacher'] })).toBe('invalid_input');
-    expect(r.saveBatch(owner, null, { ...input, name: 'jee physics 2027' })).toBe('invalid_input');
+    expect(r.saveBatch(owner, null, { ...input, name: 'jee physics 2027' })).toBe('name_taken');
   });
 
   it('is refused for teachers', () => {

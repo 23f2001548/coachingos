@@ -5,36 +5,48 @@ import { toViewer } from '@/lib/auth/viewer';
 import { demoRecords, isDemoMode } from '@/lib/demo/server';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { idParam, toSearchPattern } from './schemas';
-import { PAGE_SIZE, type StudentDetail, type StudentFilters, type StudentListRow } from './types';
+import { PAGE_SIZE, servedPage, type StudentDetail, type StudentFilters, type StudentListRow } from './types';
 
 /** Roles with `students.view` (PRD §4); which students each one sees is decided by RLS. */
 export const STUDENT_VIEWERS = ['owner', 'admin', 'teacher'] as const;
 
-export async function listStudents(slug: string, f: StudentFilters): Promise<{ rows: StudentListRow[]; total: number }> {
-  const session = await requireRole(slug, STUDENT_VIEWERS);
-  if (isDemoMode()) return demoRecords().listStudents(toViewer(session, slug), f);
+// One literal, so supabase-js can infer the row type. `in_batch` is a second, aliased embed of the
+// enrollments used only by the batch filter, so the `enrollments` embed still lists every batch.
+const ROSTER_COLUMNS =
+  'id, roll_number, full_name, status, enrollments(ended_on, batches(name)), student_guardians(is_primary, guardians(phone)), in_batch:enrollments(batch_id, ended_on)';
 
-  const supabase = await createServerSupabase();
-  let query = supabase
-    .from('students')
-    .select('id, roll_number, full_name, status, enrollments(ended_on, batches(name)), student_guardians(is_primary, guardians(phone))', {
-      count: 'exact',
-    });
+type Supabase = Awaited<ReturnType<typeof createServerSupabase>>;
 
+function rosterQuery(supabase: Supabase, f: StudentFilters, page: number) {
+  let query = supabase.from('students').select(ROSTER_COLUMNS, { count: 'exact' });
   if (f.batchId) {
-    // Two steps keep the embedded enrollments complete (an !inner filter would drop the other batches).
-    const { data: inBatch, error } = await supabase.from('enrollments').select('student_id').eq('batch_id', f.batchId).is('ended_on', null);
-    if (error) throw new Error(`Loading batch students failed: ${error.message}`);
-    query = query.in('id', inBatch.map((e) => e.student_id));
+    // Filtering on the embed keeps the request small however many students the batch holds.
+    query = query.eq('in_batch.batch_id', f.batchId).is('in_batch.ended_on', null).not('in_batch', 'is', null);
   }
   const pattern = toSearchPattern(f.q);
   if (pattern) query = query.or(`full_name.ilike.%${pattern}%,roll_number.ilike.%${pattern}%`);
   if (f.status !== 'all') query = query.eq('status', f.status);
+  return query.order('roll_number').range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+}
 
-  const { data, count, error } = await query.order('roll_number').range((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE - 1);
+export async function listStudents(slug: string, f: StudentFilters): Promise<{ rows: StudentListRow[]; total: number; page: number }> {
+  const session = await requireRole(slug, STUDENT_VIEWERS);
+  if (isDemoMode()) return demoRecords().listStudents(toViewer(session, slug), f);
+
+  const supabase = await createServerSupabase();
+  let page = f.page;
+  let result = await rosterQuery(supabase, f, page);
+  if (result.error?.code === 'PGRST103') {
+    // Offset past the end (stale "Next" link, edited URL): learn the total, then serve the last page.
+    const first = await rosterQuery(supabase, f, 1);
+    page = servedPage(f.page, first.count ?? 0);
+    result = page === 1 ? first : await rosterQuery(supabase, f, page);
+  }
+  const { data, count, error } = result;
   if (error) throw new Error(`Loading students failed: ${error.message}`);
   return {
     total: count ?? 0,
+    page,
     rows: data.map((s) => ({
       id: s.id,
       rollNumber: s.roll_number,

@@ -3,7 +3,8 @@
 -- writes the audit log. Error contract (message = code):
 --   forbidden 42501 · invalid_input / reason_required 22023
 --   not_found / batch_full / already_enrolled / not_enrolled / same_batch /
---   capacity_below_enrolled / last_guardian P0001
+--   capacity_below_enrolled / last_guardian / name_taken / student_inactive /
+--   guardian_already_linked P0001
 -- A row in another institute raises not_found, never forbidden, so ids reveal nothing.
 -- src/lib/demo/records.ts mirrors these rules for demo mode; keep them in step.
 
@@ -135,8 +136,10 @@ begin
 
   select id into v_guardian from public.guardians where institute_id = p_institute and phone = p_phone;
 
-  if exists (select 1 from public.student_guardians where student_id = p_student and guardian_id = v_guardian)
-     or (select count(*) from public.student_guardians where student_id = p_student) >= 3 then
+  if exists (select 1 from public.student_guardians where student_id = p_student and guardian_id = v_guardian) then
+    raise exception 'guardian_already_linked' using errcode = 'P0001';
+  end if;
+  if (select count(*) from public.student_guardians where student_id = p_student) >= 3 then
     raise exception 'invalid_input' using errcode = '22023';
   end if;
 
@@ -436,7 +439,7 @@ begin
   return v_id;
 exception
   when unique_violation then -- another batch already has this name
-    raise exception 'invalid_input' using errcode = '22023';
+    raise exception 'name_taken' using errcode = 'P0001';
 end;
 $$;
 
@@ -454,7 +457,7 @@ declare
   v_id uuid;
 begin
   if v_student.status <> 'active' then
-    raise exception 'invalid_input' using errcode = '22023';
+    raise exception 'student_inactive' using errcode = 'P0001';
   end if;
   v_id := app.enroll_row(v_inst, p_student, p_batch, p_started_on);
   perform app.write_audit('enrollment.enroll', 'student', p_student::text, null,

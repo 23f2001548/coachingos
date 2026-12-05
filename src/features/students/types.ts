@@ -53,3 +53,8 @@ export type StudentDetail = {
 export type StudentFilters = { q: string; batchId: string | null; status: StudentStatus | 'all'; page: number };
 
 export const PAGE_SIZE = 50;
+
+/** The page actually served: a page past the end (stale link, edited URL) becomes the last page. */
+export function servedPage(page: number, total: number): number {
+  return Math.min(page, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+}

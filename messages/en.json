@@ -123,7 +123,7 @@
   "records": {
     "errors": {
       "forbidden": "You are not allowed to make this change.",
-      "invalidInput": "Please check the highlighted fields.",
+      "invalidInput": "Some of these details aren't valid. Check them and try again.",
       "reasonRequired": "Please give a reason for this change.",
       "notFound": "This record no longer exists.",
       "batchFull": "This batch is full.",
@@ -132,6 +132,9 @@
       "sameBatch": "Pick a different batch to transfer to.",
       "capacityBelowEnrolled": "More students are enrolled than this capacity allows.",
       "lastGuardian": "A student needs at least one guardian.",
+      "nameTaken": "Another batch already has this name.",
+      "studentInactive": "Only active students can join a batch. Change the status first.",
+      "guardianAlreadyLinked": "This guardian is already linked to the student.",
       "generic": "Something went wrong. Please try again."
     },
     "notFound": {

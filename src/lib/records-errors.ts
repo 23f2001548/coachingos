@@ -10,6 +10,9 @@ export const RECORDS_ERRORS = [
   'same_batch',
   'capacity_below_enrolled',
   'last_guardian',
+  'name_taken',
+  'student_inactive',
+  'guardian_already_linked',
 ] as const;
 export type RecordsError = (typeof RECORDS_ERRORS)[number];
 

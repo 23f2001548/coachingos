@@ -29,13 +29,13 @@ export default async function StudentsPage({ params, searchParams }: PageProps<'
   const { tenant: slug } = await params;
   const session = await requireSession(slug);
   const filters = parseStudentFilters(await searchParams);
-  const [{ rows, total }, batches] = await Promise.all([listStudents(slug, filters), listBatches(slug)]);
+  const [{ rows, total, page }, batches] = await Promise.all([listStudents(slug, filters), listBatches(slug)]);
   const t = await getTranslations('students');
   const canEdit = can(session.role, 'students.edit');
   const filtered = Boolean(filters.q || filters.batchId || filters.status !== 'active');
 
-  const from = total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(filters.page * PAGE_SIZE, total);
+  const from = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const to = Math.min(page * PAGE_SIZE, total);
   const pages = Math.ceil(total / PAGE_SIZE);
 
   return (
@@ -101,13 +101,13 @@ export default async function StudentsPage({ params, searchParams }: PageProps<'
         <nav aria-label={t('title')} className="flex items-center justify-between gap-4">
           <span className="font-mono text-[13px] text-fg-3">{t('pagination.range', { from, to, total })}</span>
           <span className="flex gap-2">
-            {filters.page > 1 ? (
-              <Link href={pageHref(filters, filters.page - 1)} className={buttonClass('secondary')}>
+            {page > 1 ? (
+              <Link href={pageHref(filters, page - 1)} className={buttonClass('secondary')}>
                 {t('pagination.previous')}
               </Link>
             ) : null}
-            {filters.page < pages ? (
-              <Link href={pageHref(filters, filters.page + 1)} className={buttonClass('secondary')}>
+            {page < pages ? (
+              <Link href={pageHref(filters, page + 1)} className={buttonClass('secondary')}>
                 {t('pagination.next')}
               </Link>
             ) : null}

@@ -1,7 +1,7 @@
 -- M2 Task 5: student and guardian RPCs (roll numbers, guardian dedup, status, audit).
 begin;
 \ir _helpers.psql
-select plan(16);
+select plan(18);
 
 select tests.create_institute('alpha');
 select tests.create_institute('beta');
@@ -60,6 +60,12 @@ select is((select end_reason::text from public.enrollments where student_id = :'
 select throws_ok(
   format('select public.unlink_guardian(%L, (select guardian_id from public.student_guardians where student_id = %L))', :'s1', :'s1'),
   'P0001', 'last_guardian', 'cannot remove the only guardian');
+
+select throws_ok(
+  format('select public.link_guardian(%L, %L, %L, null, %L, false)', :'s1', 'Pooja Verma', '+919812300050', 'mother'),
+  'P0001', 'guardian_already_linked', 'a guardian already linked to the student is refused');
+select throws_ok(format('select public.enroll_student(%L, %L, current_date)', :'s1', :'jee'),
+  'P0001', 'student_inactive', 'an inactive student cannot join a batch');
 
 select public.link_guardian(:'s1', 'Vikram Verma', '+919812300051', null, 'father', true);
 select is((select g.phone from public.student_guardians sg join public.guardians g on g.id = sg.guardian_id

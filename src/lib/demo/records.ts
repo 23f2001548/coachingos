@@ -10,6 +10,7 @@ import type { GuardianInput, NewStudentInput, StudentFieldsInput } from '@/featu
 import { toSearchPattern } from '@/features/students/schemas';
 import {
   PAGE_SIZE,
+  servedPage,
   type EnrollmentRow,
   type StudentDetail,
   type StudentFilters,
@@ -91,7 +92,7 @@ export function createDemoRecords(people: DemoPeople, today: () => string) {
     const existing = data.guardians.find((g) => g.slug === v.slug && g.phone === phone);
     const links = linksOf(studentId);
     if (pending.includes(phone)) return 'invalid_input';
-    if (existing && links.some((l) => l.guardianId === existing.id)) return 'invalid_input';
+    if (existing && links.some((l) => l.guardianId === existing.id)) return 'guardian_already_linked';
     if (links.length + pending.length >= 3) return 'invalid_input';
     return null;
   }
@@ -133,7 +134,7 @@ export function createDemoRecords(people: DemoPeople, today: () => string) {
     people.staff(slug).filter((u) => u.role === 'teacher' && u.isActive).map((u) => ({ id: u.id, fullName: u.fullName }));
 
   return {
-    listStudents(v: Viewer, f: StudentFilters): { rows: StudentListRow[]; total: number } {
+    listStudents(v: Viewer, f: StudentFilters): { rows: StudentListRow[]; total: number; page: number } {
       const pattern = toSearchPattern(f.q)?.toLowerCase() ?? null;
       const matches = data.students
         .filter((s) => canView(v, s))
@@ -141,7 +142,8 @@ export function createDemoRecords(people: DemoPeople, today: () => string) {
         .filter((s) => !f.batchId || openEnrollments((e) => e.studentId === s.id && e.batchId === f.batchId).length > 0)
         .filter((s) => !pattern || s.fullName.toLowerCase().includes(pattern) || s.rollNumber.toLowerCase().includes(pattern))
         .sort((a, b) => a.rollNumber.localeCompare(b.rollNumber));
-      const rows = matches.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE).map((s) => {
+      const page = servedPage(f.page, matches.length);
+      const rows = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((s) => {
         const primary = linksOf(s.id).find((l) => l.isPrimary);
         return {
           id: s.id,
@@ -152,7 +154,7 @@ export function createDemoRecords(people: DemoPeople, today: () => string) {
           primaryGuardianPhone: data.guardians.find((g) => g.id === primary?.guardianId)?.phone ?? null,
         };
       });
-      return { rows, total: matches.length };
+      return { rows, total: matches.length, page };
     },
 
     getStudent(v: Viewer, id: string): StudentDetail | null {
@@ -281,7 +283,7 @@ export function createDemoRecords(people: DemoPeople, today: () => string) {
       const valid = new Set(teacherList(v.slug).map((t) => t.id));
       if (input.schedule.length > 14 || input.subjects.length > 8 || teacherIds.some((t) => !valid.has(t))) return 'invalid_input';
       if (data.batches.some((b) => b.slug === v.slug && b.id !== id && b.name.toLowerCase() === input.name.toLowerCase())) {
-        return 'invalid_input';
+        return 'name_taken';
       }
 
       let batch: BatchRec | undefined;
@@ -304,7 +306,7 @@ export function createDemoRecords(people: DemoPeople, today: () => string) {
       if (!MANAGERS.has(v.role)) return 'forbidden';
       const s = studentIn(v, studentId);
       if (!s) return 'not_found';
-      if (s.status !== 'active') return 'invalid_input';
+      if (s.status !== 'active') return 'student_inactive';
       const refused = enrollCheck(v, studentId, batchId);
       if (refused) return refused;
       openEnrollment(v, studentId, batchId, on);
