@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
-    "db:types": "supabase gen types typescript --local --schema public,app > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --local --schema public,app > src/lib/supabase/database.types.ts",
+    "bootstrap:institute": "tsx --env-file=.env.local scripts/bootstrap-institute.ts",
+    "bootstrap:platform-owner": "tsx --env-file=.env.local scripts/create-platform-owner.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
