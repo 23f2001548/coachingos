@@ -62,5 +62,50 @@ begin
 end;
 $$;
 
+-- M2 records. Direct inserts as the superuser; RPC behaviour is tested separately (009, 010).
+create or replace function tests.create_batch(p_slug text, p_name text, p_capacity integer, p_teacher_email text)
+returns uuid language plpgsql as $$
+declare
+  v_id uuid;
+begin
+  insert into public.batches (institute_id, name, capacity)
+  values (tests.institute_id(p_slug), p_name, p_capacity)
+  returning id into v_id;
+  if p_teacher_email is not null then
+    insert into public.batch_teachers (batch_id, profile_id, institute_id)
+    values (v_id, tests.profile_id(p_teacher_email), tests.institute_id(p_slug));
+  end if;
+  return v_id;
+end;
+$$;
+
+-- Links the student to the guardian with this phone, creating the guardian if needed (siblings share one).
+create or replace function tests.create_student(p_slug text, p_full_name text, p_guardian_phone text)
+returns uuid language plpgsql as $$
+declare
+  v_inst uuid := tests.institute_id(p_slug);
+  v_id uuid;
+  v_guardian uuid;
+begin
+  insert into public.students (institute_id, roll_number, full_name, admission_date)
+  values (v_inst, 'T-' || left(gen_random_uuid()::text, 8), p_full_name, current_date)
+  returning id into v_id;
+  insert into public.guardians (institute_id, full_name, phone)
+  values (v_inst, 'Guardian of ' || p_full_name, p_guardian_phone)
+  on conflict (institute_id, phone) do nothing;
+  select id into v_guardian from public.guardians where institute_id = v_inst and phone = p_guardian_phone;
+  insert into public.student_guardians (student_id, guardian_id, institute_id, relation, is_primary)
+  values (v_id, v_guardian, v_inst, 'guardian', true);
+  return v_id;
+end;
+$$;
+
+create or replace function tests.enroll(p_student uuid, p_batch uuid)
+returns uuid language sql as $$
+  insert into public.enrollments (institute_id, student_id, batch_id, started_on)
+  select s.institute_id, s.id, p_batch, current_date from public.students s where s.id = p_student
+  returning id
+$$;
+
 grant usage on schema tests to anon, authenticated;
 grant execute on all functions in schema tests to anon, authenticated;

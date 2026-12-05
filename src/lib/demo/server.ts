@@ -2,6 +2,8 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 
+import { todayInIndia } from '@/lib/dates';
+import { createDemoRecords, type DemoRecords } from './records';
 import { createDemoStore, isDemoEnabled, type DemoStore, type DemoUser } from './store';
 
 /** Development-only: DEMO_MODE=true in .env.local. Always false in production builds. */
@@ -10,10 +12,16 @@ export function isDemoMode(): boolean {
 }
 
 // Kept on globalThis so in-memory changes survive dev-server hot reloads.
-const holder = globalThis as typeof globalThis & { __coachingosDemoStore?: DemoStore };
+const holder = globalThis as typeof globalThis & { __coachingosDemoStore?: DemoStore; __coachingosDemoRecords?: DemoRecords };
 export function demoStore(): DemoStore {
   holder.__coachingosDemoStore ??= createDemoStore();
   return holder.__coachingosDemoStore;
+}
+
+/** Students, guardians, batches and enrollments for demo mode (names and teachers come from demoStore). */
+export function demoRecords(): DemoRecords {
+  holder.__coachingosDemoRecords ??= createDemoRecords(demoStore(), () => todayInIndia());
+  return holder.__coachingosDemoRecords;
 }
 
 const COOKIE = 'coachingos_demo_user';
