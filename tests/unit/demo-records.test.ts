@@ -82,6 +82,10 @@ describe('roster filters', () => {
     expect(r.listStudents(owner, { ...ALL, q: '2026-0003' }).rows.map((s) => s.fullName)).toEqual(['Kabir Singh']);
   });
 
+  it('finds a roll number by its sequence part alone', () => {
+    expect(r.listStudents(owner, { ...ALL, q: '0003' }).rows.map((s) => s.fullName)).toEqual(['Kabir Singh']);
+  });
+
   it('filters by an open enrollment in a batch', () => {
     expect(r.listStudents(owner, { ...ALL, batchId: NEET }).total).toBe(2);
   });

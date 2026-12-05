@@ -28,7 +28,7 @@ export async function listStudents(slug: string, f: StudentFilters): Promise<{ r
     query = query.in('id', inBatch.map((e) => e.student_id));
   }
   const pattern = toSearchPattern(f.q);
-  if (pattern) query = query.or(`full_name.ilike.%${pattern}%,roll_number.ilike.${pattern}%`);
+  if (pattern) query = query.or(`full_name.ilike.%${pattern}%,roll_number.ilike.%${pattern}%`);
   if (f.status !== 'all') query = query.eq('status', f.status);
 
   const { data, count, error } = await query.order('roll_number').range((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE - 1);

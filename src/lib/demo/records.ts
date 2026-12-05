@@ -139,7 +139,7 @@ export function createDemoRecords(people: DemoPeople, today: () => string) {
         .filter((s) => canView(v, s))
         .filter((s) => f.status === 'all' || s.status === f.status)
         .filter((s) => !f.batchId || openEnrollments((e) => e.studentId === s.id && e.batchId === f.batchId).length > 0)
-        .filter((s) => !pattern || s.fullName.toLowerCase().includes(pattern) || s.rollNumber.toLowerCase().startsWith(pattern))
+        .filter((s) => !pattern || s.fullName.toLowerCase().includes(pattern) || s.rollNumber.toLowerCase().includes(pattern))
         .sort((a, b) => a.rollNumber.localeCompare(b.rollNumber));
       const rows = matches.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE).map((s) => {
         const primary = linksOf(s.id).find((l) => l.isPrimary);
