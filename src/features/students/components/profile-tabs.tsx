@@ -10,7 +10,7 @@ export function toProfileTab(value: unknown): ProfileTab {
 /** Tabs are links (?tab=…), so each tab has its own URL and works without JS. */
 export function ProfileTabs({ studentId, active, labels }: { studentId: string; active: ProfileTab; labels: Record<ProfileTab, string> }) {
   return (
-    <nav className="overflow-x-auto">
+    <nav className="overflow-x-auto [scrollbar-width:none]">
       <ul className="inline-flex gap-1 rounded-control bg-raised p-1">
         {PROFILE_TABS.map((tab) => (
           <li key={tab}>

@@ -90,7 +90,7 @@ Each line is one future plan. **Key decisions** are binding on that plan; **Must
 ### M1 Foundation — detailed in `2026-12-05-m1-foundation.md`
 Scaffold, Supabase schema for tenancy, RLS + isolation tests, audit log, host routing, auth (password + OTP), role matrix, staff management, seed, e2e tenancy suite.
 
-### M2 Core records (PRD 6.2, 6.3)
+### M2 Core records (PRD 6.2, 6.3) — done except documents; detailed in `2026-12-06-m2-core-records.md`
 - Students: roll number from `app.next_counter(institute, 'roll')`, formatted `{YYYY}-{0000}`; status `active | inactive | alumni`; soft delete.
 - Guardians + `student_guardians` (relation, is_primary). Guardian and student logins are optional profile links (`students.profile_id`, `guardians.profile_id`).
 - Batches with schedule JSON (`[{day: 1-7, start: 'HH:MM', end: 'HH:MM'}]`), capacity, `fee_plan_id` (nullable until M3), teachers via `batch_teachers`.
@@ -100,6 +100,10 @@ Scaffold, Supabase schema for tenancy, RLS + isolation tests, audit log, host ro
 - Search: `pg_trgm` GIN index on `students.full_name`; filters by roll, batch, status (fee status added in M3).
 - Profile page tabs: Overview, Attendance, Fees, Exams, Documents (later tabs show "coming soon" until their milestone).
 - **Must-test:** teacher cannot read a student outside their batches; capacity full → enroll rejected; duplicate roll impossible under 20 parallel inserts; download of another tenant's document key is refused.
+
+### M2b Documents & photo (PRD 6.2)
+- Student documents and photo to R2 (A7), photo resized client-side to ≤ 512 px; the Documents tab replaces its placeholder line.
+- **Must-test:** download of another tenant's document key is refused; a teacher cannot fetch documents of a student outside their batches.
 
 ### M3 Fees & receipts (PRD 6.5)
 - Fee plan → heads + installment template (`offset_days` or fixed `due_on`). Enrollment generates `fee_installments`; per-student edits record `discount_paise` + `discount_reason` (required when > 0).
