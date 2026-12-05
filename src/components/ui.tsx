@@ -84,3 +84,15 @@ export function PageHeader({ title, meta, children }: { title: string; meta?: Re
     </header>
   );
 }
+
+/** An inline action that opens in place (Transfer, Add guardian…). Native <details>, so it works without JS. */
+export function Disclosure({ summary, children }: { summary: ReactNode; children: ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-control text-sm font-medium text-fg-2 transition-colors duration-150 ease-out hover:text-fg group-open:text-fg md:min-h-9 [&::-webkit-details-marker]:hidden">
+        {summary}
+      </summary>
+      <div className="pb-2 pt-3">{children}</div>
+    </details>
+  );
+}
